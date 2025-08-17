@@ -38,6 +38,7 @@ export type DashboardDataApiResponse = {
   allTopics: TopicApiResponse[];
   recentlyPlayedEpisodes?: RecentlyPlayedEpisodeApiResponse[];
   hasGeneratingEpisodes: boolean;
+  generatingEpisodeId?: string;
 };
 
 export type DashboardApiResponse = {

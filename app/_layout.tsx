@@ -26,6 +26,7 @@ import { useTheme } from "@/utils/theme/useTheme";
 import { ENV } from "@/constants/variables";
 import { apiClient } from "@/utils/api/client";
 import { useAudioEvents } from "@/utils/hooks/audioEvents";
+import { useNotificationSetup } from "@/utils/hooks/useNotificationSetup";
 import useUserStore from "@/utils/store/userStore";
 import { Toasts } from "@backpackapp-io/react-native-toast";
 
@@ -144,6 +145,7 @@ export default function RootLayout() {
   }, [themeMode]);
 
   useAudioEvents();
+  useNotificationSetup();
 
   if (!appIsReady) {
     return null; // Render nothing while app is preparing and splash screen is active

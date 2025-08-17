@@ -98,3 +98,8 @@ export const checkIfBookmarked = async (itemId: string) => {
 export const removeBookmarkByItemId = async (itemId: string) => {
   return apiClient.delete(`/bookmarks/item/${itemId}`);
 };
+
+// Job status API call
+export const getJobStatusByEpisodeId = async (episodeId: string) => {
+  return apiClient.get(`/podcast/episode/${episodeId}/job-status`);
+};
