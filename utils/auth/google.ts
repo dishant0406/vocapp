@@ -4,6 +4,7 @@ import { GoogleSignin, User } from "@react-native-google-signin/google-signin";
 import { Router } from "expo-router";
 import SuperTokens from "supertokens-react-native";
 import { apiClient } from "../api/client";
+import SessionManager from "./sessionManager";
 
 export const performGoogleSignIn = async (
   router: Router,
@@ -56,6 +57,12 @@ export const performGoogleSignIn = async (
     }
 
     SuperTokens.addAxiosInterceptors(apiClient);
+
+    // Initialize session manager
+    const sessionManager = SessionManager.getInstance();
+    sessionManager.setRouter(router);
+    sessionManager.startSessionMonitoring();
+
     await fetchUserProfile();
     router.replace("/(tabs)");
     return true;

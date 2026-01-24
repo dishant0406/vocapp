@@ -3,19 +3,9 @@ import { useColorScheme } from "@/hooks/useColorScheme";
 import useThemeStore, { ThemeMode } from "@/utils/store/themeStore";
 import { makeStyles } from "@/utils/theme/makeStyles";
 import { useTheme } from "@/utils/theme/useTheme";
-import {
-  Moon02Icon,
-  Settings04Icon,
-  Sun03Icon
-} from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react-native";
-import { useRouter } from "expo-router";
 import React from "react";
 import {
-  Image,
-  ImageStyle,
   SafeAreaView,
-  Switch,
   Text,
   TextStyle,
   TouchableOpacity,
@@ -23,14 +13,48 @@ import {
   ViewStyle
 } from "react-native";
 
+type ThemeOptionProps = {
+  label: string;
+  description: string;
+  value: ThemeMode;
+  active: boolean;
+  onPress: (value: ThemeMode) => void;
+};
+
+const ThemeOption = ({
+  label,
+  description,
+  value,
+  active,
+  onPress,
+}: ThemeOptionProps) => {
+  const { theme } = useTheme();
+  const styles = madeStyles(theme);
+
+  return (
+    <TouchableOpacity
+      style={styles.optionRow}
+      activeOpacity={0.7}
+      onPress={() => onPress(value)}
+    >
+      <View style={styles.optionText}>
+        <Text style={styles.optionLabel}>{label}</Text>
+        <Text style={styles.optionDescription}>{description}</Text>
+      </View>
+      <View style={[styles.radio, active && styles.radioActive]}>
+        {active && <View style={styles.radioDot} />}
+      </View>
+    </TouchableOpacity>
+  );
+};
+
 const ThemeSwitch = () => {
   const { theme, themeMode } = useTheme();
   const styles = madeStyles(theme);
   const { setThemeMode } = useThemeStore();
   const systemColorScheme = useColorScheme();
-  const router = useRouter();
 
-  const getEffectiveTheme = () => {
+  const getEffectiveTheme = (): "light" | "dark" => {
     if (themeMode === "system") {
       return systemColorScheme === "dark" ? "dark" : "light";
     }
@@ -38,176 +62,45 @@ const ThemeSwitch = () => {
   };
 
   const effectiveTheme = getEffectiveTheme();
-  const isDark = effectiveTheme === "dark";
-
-  const handleThemeToggle = () => {
-    const newMode: ThemeMode = isDark ? "light" : "dark";
-    setThemeMode(newMode);
-  };
-
-  const handleSystemToggle = () => {
-    setThemeMode("system");
-  };
-
+  const activeMode = themeMode;
   return (
     <SafeAreaView style={styles.container}>
       <Header title="Theme" />
 
-      {/* Main Content */}
       <View style={styles.screenContainer}>
-        {/* App Logo */}
-        <View style={styles.logoContainer}>
-          <Image
-            source={require("@/assets/images/icon.png")}
-            style={styles.logo}
-            resizeMode="contain"
-          />
-        </View>
-
-        {/* Theme Status */}
-        <View style={styles.themeStatus}>
-          <Text style={styles.themeTitle}>
-            {themeMode === "system" 
-              ? `System (${effectiveTheme === "dark" ? "Dark" : "Light"})`
-              : effectiveTheme === "dark" 
-                ? "Dark Mode" 
-                : "Light Mode"
-            }
-          </Text>
-          <Text style={styles.themeSubtitle}>
+        <View style={styles.intro}>
+          <Text style={styles.title}>Choose your appearance</Text>
+          <Text style={styles.subtitle}>
             {themeMode === "system"
-              ? "Follows your device settings"
-              : effectiveTheme === "dark"
-                ? "Easy on the eyes in low light"
-                : "Bright and clear for daytime use"
-            }
+              ? `System theme is ${effectiveTheme === "dark" ? "dark" : "light"} right now`
+              : `You are using ${effectiveTheme} mode`}
           </Text>
         </View>
 
-        {/* Theme Controls */}
-        <View style={styles.controls}>
-          {/* Manual Theme Toggle */}
-          <View style={[styles.controlRow, styles.controlRowBorder]}>
-            <View style={styles.controlLeft}>
-              <HugeiconsIcon
-                icon={isDark ? Moon02Icon : Sun03Icon}
-                size={theme.vw(6)}
-                color={theme.colors.text}
-              />
-              <View style={styles.controlText}>
-                <Text style={styles.controlTitle}>
-                  {isDark ? "Dark" : "Light"} Mode
-                </Text>
-                <Text style={styles.controlSubtitle}>
-                  Manual theme selection
-                </Text>
-              </View>
-            </View>
-            <Switch
-              value={isDark && themeMode !== "system"}
-              onValueChange={handleThemeToggle}
-              trackColor={{
-                false: theme.colors.muted,
-                true: theme.colors.primary,
-              }}
-              thumbColor={theme.colors.background}
-              disabled={themeMode === "system"}
-            />
-          </View>
-
-          {/* System Theme Toggle */}
-          <View style={styles.controlRow}>
-            <View style={styles.controlLeft}>
-              <HugeiconsIcon
-                icon={Settings04Icon}
-                size={theme.vw(6)}
-                color={theme.colors.text}
-              />
-              <View style={styles.controlText}>
-                <Text style={styles.controlTitle}>
-                  Use System Setting
-                </Text>
-                <Text style={styles.controlSubtitle}>
-                  Follow device appearance
-                </Text>
-              </View>
-            </View>
-            <Switch
-              value={themeMode === "system"}
-              onValueChange={handleSystemToggle}
-              trackColor={{
-                false: theme.colors.muted,
-                true: theme.colors.primary,
-              }}
-              thumbColor={theme.colors.background}
-            />
-          </View>
-        </View>
-
-        {/* Theme Preview Icons */}
-        <View style={styles.previewContainer}>
-          <TouchableOpacity
-            style={[
-              styles.previewButton,
-              !isDark && themeMode !== "system" && styles.previewButtonActive
-            ]}
-            onPress={() => setThemeMode("light")}
-            activeOpacity={0.8}
-          >
-            <HugeiconsIcon
-              icon={Sun03Icon}
-              size={theme.vw(8)}
-              color={!isDark && themeMode !== "system" ? theme.colors.primary : theme.colors.mutedForeground}
-            />
-            <Text style={[
-              styles.previewText,
-              !isDark && themeMode !== "system" && styles.previewTextActive
-            ]}>
-              Light
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.previewButton,
-              isDark && themeMode !== "system" && styles.previewButtonActive
-            ]}
-            onPress={() => setThemeMode("dark")}
-            activeOpacity={0.8}
-          >
-            <HugeiconsIcon
-              icon={Moon02Icon}
-              size={theme.vw(8)}
-              color={isDark && themeMode !== "system" ? theme.colors.primary : theme.colors.mutedForeground}
-            />
-            <Text style={[
-              styles.previewText,
-              isDark && themeMode !== "system" && styles.previewTextActive
-            ]}>
-              Dark
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.previewButton,
-              themeMode === "system" && styles.previewButtonActive
-            ]}
-            onPress={() => setThemeMode("system")}
-            activeOpacity={0.8}
-          >
-            <HugeiconsIcon
-              icon={Settings04Icon}
-              size={theme.vw(8)}
-              color={themeMode === "system" ? theme.colors.primary : theme.colors.mutedForeground}
-            />
-            <Text style={[
-              styles.previewText,
-              themeMode === "system" && styles.previewTextActive
-            ]}>
-              Auto
-            </Text>
-          </TouchableOpacity>
+        <View style={styles.options}>
+          <ThemeOption
+            label="Light"
+            description="Bright, clean background"
+            value="light"
+            active={activeMode === "light"}
+            onPress={setThemeMode}
+          />
+          <View style={styles.divider} />
+          <ThemeOption
+            label="Dark"
+            description="Reduced glare for night"
+            value="dark"
+            active={activeMode === "dark"}
+            onPress={setThemeMode}
+          />
+          <View style={styles.divider} />
+          <ThemeOption
+            label="System"
+            description="Follows device setting"
+            value="system"
+            active={activeMode === "system"}
+            onPress={setThemeMode}
+          />
         </View>
       </View>
     </SafeAreaView>
@@ -227,96 +120,73 @@ const madeStyles = makeStyles((theme) => {
       flex: 1,
       paddingHorizontal: theme.vw(4),
       paddingTop: theme.vh(2),
+      paddingBottom: theme.vh(4),
     } as ViewStyle,
-    logoContainer: {
-      alignItems: "center",
-      marginBottom: theme.vh(5),
+    intro: {
+      marginBottom: theme.vh(4),
     } as ViewStyle,
-    logo: {
-      width: theme.vw(30),
-      height: theme.vw(30),
-      borderRadius: theme.vw(7.5),
-    } as ImageStyle,
-    themeStatus: {
-      alignItems: "center",
-      marginBottom: theme.vh(6),
-    } as ViewStyle,
-    themeTitle: {
+    title: {
       fontSize: theme.fontSizes.mediumLarge,
       fontWeight: theme.fontWeights.bold,
       fontFamily: theme.fontFamily.bold,
-      marginBottom: theme.vh(1),
       color: theme.colors.text,
     } as TextStyle,
-    themeSubtitle: {
-      fontSize: theme.fontSizes.medium,
+    subtitle: {
+      marginTop: theme.vh(1),
+      fontSize: theme.fontSizes.small,
       fontFamily: theme.fontFamily.regular,
-      textAlign: "center",
-      lineHeight: theme.vh(3),
       color: theme.colors.mutedForeground,
+      marginBottom: theme.vh(2),
     } as TextStyle,
-    controls: {
-      marginBottom: theme.vh(5),
+    options: {
+      backgroundColor: theme.colors.card,
+      borderRadius: theme.vw(4),
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      paddingHorizontal: theme.vw(4),
     } as ViewStyle,
-    controlRow: {
+    optionRow: {
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
       paddingVertical: theme.vh(2),
     } as ViewStyle,
-    controlRowBorder: {
-      borderBottomWidth: 1,
-      borderBottomColor: theme.colors.border,
-    } as ViewStyle,
-    controlLeft: {
-      flexDirection: "row",
-      alignItems: "center",
+    optionText: {
       flex: 1,
     } as ViewStyle,
-    controlText: {
-      marginLeft: theme.vw(4),
-      flex: 1,
-    } as ViewStyle,
-    controlTitle: {
+    optionLabel: {
       fontSize: theme.fontSizes.medium,
-      fontWeight: theme.fontWeights.medium,
       fontFamily: theme.fontFamily.medium,
-      marginBottom: theme.vh(0.3),
       color: theme.colors.text,
     } as TextStyle,
-    controlSubtitle: {
+    optionDescription: {
+      marginTop: theme.vh(0.4),
       fontSize: theme.fontSizes.small,
       fontFamily: theme.fontFamily.regular,
       color: theme.colors.mutedForeground,
     } as TextStyle,
-    previewContainer: {
-      flexDirection: "row",
-      justifyContent: "space-around",
-      paddingHorizontal: theme.vw(2.5),
+    divider: {
+      height: 1,
+      backgroundColor: theme.colors.border,
     } as ViewStyle,
-    previewButton: {
-      alignItems: "center",
-      padding: theme.vw(5),
-      borderRadius: theme.vw(4),
-      minWidth: theme.vw(20),
-      backgroundColor: theme.colors.card,
-      borderWidth: 1,
+    radio: {
+      width: theme.vw(5),
+      height: theme.vw(5),
+      borderRadius: theme.vw(2.5),
+      borderWidth: 1.5,
       borderColor: theme.colors.border,
+      alignItems: "center",
+      justifyContent: "center",
+      marginLeft: theme.vw(3),
     } as ViewStyle,
-    previewButtonActive: {
-      borderWidth: 2,
+    radioActive: {
       borderColor: theme.colors.primary,
     } as ViewStyle,
-    previewText: {
-      marginTop: theme.vh(1),
-      fontSize: theme.fontSizes.small,
-      fontWeight: theme.fontWeights.medium,
-      fontFamily: theme.fontFamily.regular,
-      color: theme.colors.mutedForeground,
-    } as TextStyle,
-    previewTextActive: {
-      color: theme.colors.primary,
-      fontFamily: theme.fontFamily.medium,
-    } as TextStyle,
+    radioDot: {
+      width: theme.vw(2.6),
+      height: theme.vw(2.6),
+      borderRadius: theme.vw(1.3),
+      backgroundColor: theme.colors.primary,
+    } as ViewStyle,
   };
 });

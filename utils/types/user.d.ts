@@ -19,6 +19,8 @@ export type UserBase = {
   createdAt: Timestamp;
   updatedAt: Timestamp;
   lastPlayedEpisodeId: Nullable<UUID>;
+  freeCredits: number;
+  paidCredits: number;
 };
 
 // Podcast related types

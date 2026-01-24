@@ -26,6 +26,7 @@ import { toast } from "@backpackapp-io/react-native-toast";
  * @param options.cache.key - Custom cache key (defaults if not provided)
  * @param options.cache.ttl - Cache time-to-live in milliseconds
  * @param options.onUploadProgress - Progress handler (should be used within apiCallFn, e.g., for axios)
+ * @param options.handleSessionExpiry - Whether to handle session expiry automatically (default: true)
  * @returns Promise that resolves to the API response data
  */
 const handleApiCall = async <T = any, TArgs extends any[] = any[]>(
@@ -54,6 +55,7 @@ const handleApiCall = async <T = any, TArgs extends any[] = any[]>(
       key?: string;
       ttl?: number; // Time to live in milliseconds
     };
+    handleSessionExpiry?: boolean; // Whether to handle session expiry automatically
     onUploadProgress?: (progressEvent: {
       loaded: number;
       total: number;
@@ -73,6 +75,7 @@ const handleApiCall = async <T = any, TArgs extends any[] = any[]>(
     errorToastDuration = 5000, // Default toast duration
     mockData,
     cache,
+    handleSessionExpiry = true,
     // headers, authToken, onUploadProgress are not directly used here
     // but are kept for awareness; they should be used when creating the apiCallFn
   } = options || {};
@@ -265,14 +268,23 @@ const handleApiCall = async <T = any, TArgs extends any[] = any[]>(
         const responseData = error.response.data; // The JSON payload from your server
         const responseStatus = error.response.status;
 
-        // Extract the specific message from the server's JSON response
-        errorMessage = responseData?.message || error.message || "Server error";
+        // Handle session expiry (401 Unauthorized)
+        if (responseStatus === 401 && handleSessionExpiry) {
+          // SessionManager will handle this automatically via interceptors
+          // But we can add additional handling here if needed
+          errorCode = "SESSION_EXPIRED";
+          errorMessage = "Your session has expired. Please sign in again.";
+        } else {
+          // Extract the specific message from the server's JSON response
+          errorMessage =
+            responseData?.message || error.message || "Server error";
 
-        errorCode =
-          responseData?.code ||
-          responseStatus?.toString() ||
-          error.code || // Fallback to Axios code (e.g., 'ERR_BAD_REQUEST')
-          "SERVER_ERROR";
+          errorCode =
+            responseData?.code ||
+            responseStatus?.toString() ||
+            error.code || // Fallback to Axios code (e.g., 'ERR_BAD_REQUEST')
+            "SERVER_ERROR";
+        }
       } else if (error.request) {
         // The request was made but no response was received (e.g., network error)
         errorCode = "NETWORK_ERROR";

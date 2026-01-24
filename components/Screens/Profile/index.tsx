@@ -12,6 +12,7 @@ import {
   Message01Icon,
   PodcastIcon,
   Settings04Icon,
+  Wallet02Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { useRouter } from "expo-router";
@@ -76,9 +77,12 @@ const Profile = () => {
   const { reset } = useAudioPlayerControls();
   const router = useRouter();
 
+  const totalCredits = userProfile
+    ? (userProfile.freeCredits || 0) + (userProfile.paidCredits || 0)
+    : 0;
+
   const generationLeft =
-    (userProfile?.podcastLimit || 0) - (userProfile?.podcastsGenerated || 0) ||
-    0;
+    (totalCredits || 0) - (userProfile?.podcastsGenerated || 0) || 0;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -106,7 +110,7 @@ const Profile = () => {
             icon={PodcastIcon}
             title={"Podcast Limit"}
             onPress={() => {}}
-            data={`${generationLeft || 0} / ${userProfile?.podcastLimit || 0}`}
+            data={`${generationLeft || 0} / ${totalCredits || 0}`}
           />
           <Option
             icon={Settings04Icon}
@@ -128,6 +132,12 @@ const Profile = () => {
             title="Terms and Conditions"
             onPress={() => router.push("/terms")}
           />
+          <Option
+            icon={Wallet02Icon}
+            title="Buy Credits"
+            onPress={() => router.push("/credits")}
+          />
+
           <Option
             icon={Login03Icon}
             title="Logout"

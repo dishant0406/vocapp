@@ -23,8 +23,8 @@ import "react-native-reanimated";
 
 import { useTheme } from "@/utils/theme/useTheme";
 
-import { ENV } from "@/constants/variables";
 import { apiClient } from "@/utils/api/client";
+import SessionManager from "@/utils/auth/sessionManager";
 import { useAudioEvents } from "@/utils/hooks/audioEvents";
 import useUserStore from "@/utils/store/userStore";
 import { Toasts } from "@backpackapp-io/react-native-toast";
@@ -55,10 +55,8 @@ export default function RootLayout() {
 
   useEffect(() => {
     async function determineInitialRoute(): Promise<Href<string>> {
-      // Task: Initialize SuperTokens
-      SuperTokens.init({
-        apiDomain: ENV.AUTH_APP_DOMAIN,
-      });
+      // Task: Initialize SuperTokens with session management
+      SessionManager.initSuperTokens();
 
       // Initialize OneSignal
       OneSignal.Debug.setLogLevel(LogLevel.Verbose); // Initialize with your OneSignal App ID
@@ -71,6 +69,11 @@ export default function RootLayout() {
       let determinedRoute: Href<string>;
 
       if (isLoggedIn) {
+        // Initialize session manager with router and start monitoring
+        const sessionManager = SessionManager.getInstance();
+        sessionManager.setRouter(router);
+        sessionManager.startSessionMonitoring();
+
         SuperTokens.addAxiosInterceptors(apiClient);
         await fetchUserProfile();
         determinedRoute = "/(tabs)";

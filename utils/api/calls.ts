@@ -20,7 +20,7 @@ export const createPodcast = async (searchQuery: string, duration: string) => {
 };
 export const getRecentPodcastsPaginated = async (
   page: number = 1,
-  limit: number = 10
+  limit: number = 10,
 ) => {
   return apiClient.get("/dashboard/recent-podcasts", {
     params: { page, limit },
@@ -29,7 +29,7 @@ export const getRecentPodcastsPaginated = async (
 
 export const getMostViewedPodcastsPaginated = async (
   page: number = 1,
-  limit: number = 10
+  limit: number = 10,
 ) => {
   return apiClient.get("/dashboard/most-viewed-podcasts", {
     params: { page, limit },
@@ -39,7 +39,7 @@ export const getMostViewedPodcastsPaginated = async (
 export const searchPodcasts = async (
   searchTerm: string,
   page: number = 1,
-  limit: number = 10
+  limit: number = 10,
 ) => {
   return apiClient.get("/podcasts/search", {
     params: { searchTerm, page, limit },
@@ -49,7 +49,7 @@ export const searchPodcasts = async (
 export const getPodcastsByTopics = async (
   topicIds: string[],
   page: number = 1,
-  limit: number = 10
+  limit: number = 10,
 ) => {
   return apiClient.get("/podcasts/topics", {
     params: { topicIds, page, limit },
@@ -70,7 +70,7 @@ export const recordEpisodePlay = async (episodeId: string) => {
 export const addEpisodeToPodcast = async (
   podcastId: string,
   query: string,
-  duration: string
+  duration: string,
 ) => {
   return apiClient.post(`/episodes/podcasts/${podcastId}/episodes`, {
     query,
@@ -97,4 +97,30 @@ export const checkIfBookmarked = async (itemId: string) => {
 
 export const removeBookmarkByItemId = async (itemId: string) => {
   return apiClient.delete(`/bookmarks/item/${itemId}`);
+};
+
+// Orders API calls
+export const getPaymentPackages = async () => {
+  return apiClient.get("/orders/packages");
+};
+
+export const getPaymentProviders = async () => {
+  return apiClient.get("/orders/providers");
+};
+
+export const createOrder = async (packageType: string, provider?: string) => {
+  return apiClient.post("/orders", {
+    package: packageType,
+    provider: provider || "POLAR",
+  });
+};
+
+export const getOrderById = async (orderId: string) => {
+  return apiClient.get(`/orders/${orderId}`);
+};
+
+export const getUserOrders = async (page: number = 1, limit: number = 10) => {
+  return apiClient.get("/orders", {
+    params: { page, limit },
+  });
 };

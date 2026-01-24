@@ -9,6 +9,9 @@ import { TouchableOpacity } from "react-native-gesture-handler";
 
 type Props = {
   title: string;
+  rightIcon?: Parameters<typeof HugeiconsIcon>[0]["icon"];
+  onRightPress?: () => void;
+  rightAccessibilityLabel?: string;
 };
 
 const Header = (props: Props) => {
@@ -16,7 +19,7 @@ const Header = (props: Props) => {
   const styles = madeStyles(theme);
   const router = useRouter();
 
-  const { title } = props;
+  const { title, rightIcon, onRightPress, rightAccessibilityLabel } = props;
 
   const onPress = () => {
     router.back();
@@ -39,7 +42,23 @@ const Header = (props: Props) => {
       <View style={styles.titleContainer}>
         <Text style={styles.title}>{title}</Text>
       </View>
-      <View style={styles.spacer} />
+      {rightIcon && onRightPress ? (
+        <TouchableOpacity
+          activeOpacity={0.7}
+          style={styles.iconButton}
+          onPress={onRightPress}
+          accessibilityLabel={rightAccessibilityLabel || "Action"}
+        >
+          <HugeiconsIcon
+            icon={rightIcon}
+            size={theme.vw(6)}
+            color={theme.colors.text}
+            strokeWidth={2.2}
+          />
+        </TouchableOpacity>
+      ) : (
+        <View style={styles.spacer} />
+      )}
     </View>
   );
 };

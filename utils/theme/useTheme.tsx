@@ -19,5 +19,6 @@ export const useTheme = () => {
     theme: getEffectiveTheme(),
     themeMode,
     systemColorScheme,
+    isDarkMode: getEffectiveTheme() === darkTheme,
   };
 };
